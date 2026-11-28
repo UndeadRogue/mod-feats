@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mod-feats talent calculator</title>
+<meta name="description"
+      content="Plan your Feats for the AzerothCore mod-feats module: three rows of utility talents per class.">
+<link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>mod-feats talent calculator</h1>
+    <p class="intro">
+      <strong>mod-feats</strong> adds a <em>Feats</em> tab to World of Warcraft 3.3.5a (AzerothCore): three rows of
+      utility talents per class in the style of Mists of Pandaria, one pick per row. The rows open at the levels shown
+      below. Feats are movement, crowd-control and defensive abilities from later expansions plus WotLK talents moved
+      out of the talent trees. Hover (or tap) a feat for its tooltip, click (or tap again) to choose it, then share
+      the link.
+    </p>
+    <p class="intro-links"><a href="https://github.com/REPLACE-ME/mod-feats" id="repo-link">mod-feats on GitHub</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="class-picker" id="class-picker" aria-label="Class"></nav>
+
+  <div class="toolbar">
+    <div class="share">
+      <label for="share-url" class="visually-hidden">Link to this build</label>
+      <input id="share-url" type="text" readonly>
+      <button type="button" id="copy-link" class="btn">Copy link</button>
+    </div>
+    <div class="level">
+      <label for="level">Character level</label> <output id="level-out">80</output>
+      <input id="level" type="range" min="1" max="80" value="80">
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <h2 id="panel-title">Feats</h2>
+      <button type="button" id="reset" class="btn btn-small" title="Clear all picks">Reset</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="legend"><span class="badge-sample" aria-hidden="true">T</span> = a WotLK talent moved out of its tree
+      into the feat (its points were refunded).</p>
+  </section>
+
+  <details class="panel moved" id="moved">
+    <summary>Talents moved out of the trees</summary>
+    <div class="moved-body" id="moved-body"></div>
+  </details>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Feat data generated from the module on <span id="generated"></span>. Values that scale with level are shown at
+      level <span id="data-level">80</span>.</p>
+    <p>World of Warcraft icons and spell data &copy; Blizzard Entertainment. This fan project is not affiliated with
+      or endorsed by Blizzard Entertainment. Icons are served by the Wowhead icon CDN.</p>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="data.js"></script>
+<script src="calculator.js"></script>
+</body>
+</html>

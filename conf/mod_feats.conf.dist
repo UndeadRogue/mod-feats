@@ -1,0 +1,57 @@
+[worldserver]
+
+###################################################################################################
+# mod-feats: Feats, an extra talent tab (Talents | Feats | Glyphs): one pick per row, per talent spec.
+#
+# The rows, their unlock levels and the feats themselves are world-database data (mod_feats_tier,
+# mod_feats_tier_class, mod_feats_feat, mod_feats_spell, mod_feats_exclusion, mod_feats_tuning,
+# mod_feats_bot_template); change them there and run .feat reload.
+#
+#    Feats.Enable
+#        Description: Feats. Needs the module's world and characters SQL and the FeatsUI client addon.
+#        Default:     1 - (Enabled)
+#
+#    Feats.ResetWithTalents
+#        Description: A paid talent reset (trainer) also empties the active spec's feat rows. Free resets
+#                     (time travel, level-downs, the login flag, playerbots) never touch feats.
+#        Default:     1 - (Enabled)
+#
+#    Feats.FreeRespec
+#        Description: Players may change or empty a picked row at any time from FeatsUI (for testing).
+#                     With 0, a picked row only changes after a talent reset (or .feat unlearn / reset).
+#        Default:     0 - (Disabled)
+#
+#    Feats.UseProgression
+#        Description: Also require mod_feats_tier.required_progression (a mod-individual-progression state)
+#                     to unlock a row. Ignored without mod-individual-progression.
+#        Default:     0 - (Disabled: rows unlock by level only, D15)
+#
+#    Feats.GateCheckInterval
+#        Description: Milliseconds between checks of a player's unlocked rows, which catch level changes
+#                     that fire no hook (time travel, .level, bot brackets). Minimum 1000.
+#        Default:     5000
+#
+#    Feats.Announce
+#        Description: Tell the player when a talent reset also reset the feats.
+#        Default:     1 - (Enabled)
+#
+#    Feats.Bots.Enable
+#        Description: Playerbots fill their unlocked, empty rows from mod_feats_bot_template.
+#        Default:     1 - (Enabled)
+#
+#    Feats.DatabaseInfo
+#        Description: Connection of the module's own database pool (1 async + 1 sync connection) to the
+#                     characters database that holds mod_feats_character, as
+#                     "hostname;port;username;password;database".
+#                     Empty uses the worldserver's CharacterDatabaseInfo. Read at startup only.
+#        Default:     "" - (CharacterDatabaseInfo)
+#
+
+Feats.Enable = 1
+Feats.ResetWithTalents = 1
+Feats.FreeRespec = 0
+Feats.UseProgression = 0
+Feats.GateCheckInterval = 5000
+Feats.Announce = 1
+Feats.Bots.Enable = 1
+Feats.DatabaseInfo = ""

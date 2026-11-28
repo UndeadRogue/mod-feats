@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: ElvUI Feats
+## Notes: ElvUI skin for the Feats tab (FeatsUI): tab and feat icons styled like the talent frame.
+## Author: UndeadRogue
+## Version: 1
+## Dependencies: ElvUI, FeatsUI
+ElvUI_Feats.lua

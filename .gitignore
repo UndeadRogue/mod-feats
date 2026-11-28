@@ -1,0 +1,9 @@
+# Maintainer-only source data and tools (never published)
+/private/
+
+# Editor / tool leftovers
+__pycache__/
+*.pyc
+*.bak-*
+*.swp
+.DS_Store
