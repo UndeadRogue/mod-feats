@@ -1,9 +1,17 @@
 # mod-feats
 
+**[Open the talent calculator](https://undeadrogue.github.io/mod-feats/docs/calculator/)** to browse every class's
+feats and plan a build.
+
 mod-feats attempts to address the issue of being forced to pick dps/healing/tanking talents over utility talents and
 lets you get hold of some of the more fun/situational ones you never got to play around with.
 
-mod-feats optional utility talents as a **Feats** tab next to Talents and Glyphs using a MoP style selection.
+It adds a **Feats** tab next to Talents and Glyphs: three rows of optional utility abilities per class, one pick per
+row, in the style of Mists of Pandaria's talent rows.
+
+**Feats live alongside your talents; they don't replace them.** You keep the full WotLK talent trees and spend every
+talent point exactly as before. Feats are an extra, separate set of choices on top of your build, so taking one never
+costs you a talent.
 
 ### Why?
 
@@ -11,13 +19,16 @@ WotLK talent trees look like a choice but are prescriptive: everyone in a spec t
 utility talents lose to the mandatory damage ones and they never get chosen. This puts them back. It doesn't directly
 help with your DPS, HPS or Tanking, by design.
 
-mod-feats keeps the trees and adds a separate layer of choices for utility talents only. This was the design behind the
-MoP talent trees but even Blizzard said they never quite got it right.
+mod-feats keeps the talent trees and adds a separate layer of choices, for utility only, on top of them. This was the
+design behind the MoP talent rows, but MoP replaced the trees with them; here you get both. (Even Blizzard said they
+never quite got it right.)
 
 - **3 rows per class, 3 feats per row, one pick per row**, unlocked at levels 40, 60 and 80 (55 for death knights'
   first row). Rows are data: their count, levels and names are configurable.
-- **Utility, not throughput.** Feats are movement, crowd control, defensive and quality-of-life abilities. Mostly WotLK talents that nobody got to choose because they had to go for damage
-  into feats (their points are refunded), so nobody has to spend points on them any more.
+- **Utility, not throughput.** Feats are movement, crowd control, defensive and quality-of-life abilities. Many are
+  WotLK utility talents that nobody could afford because the points had to go into damage. Those few talents move out
+  of the trees into feats and their points are refunded, so you spend those points elsewhere in the trees and still
+  get the utility from a feat. Everything else in the trees is untouched.
 - **Blizzard's own designs and numbers.** New feats use the spell and the final tuning Blizzard shipped for them, in
   3.3.5a terms. Abilities that already exist in WotLK keep their WotLK version; nothing is duplicated.
 - **Bots.** If mod-playerbots is installed, bots fill their rows from a per-spec preference table.
@@ -58,7 +69,6 @@ Notable rules:
   Momentum). Icons and visuals are stock 3.3.5a.
 - **Balance follows MoP, with documented exceptions.** Where a feat is not a straight copy of MoP, the
   [Balance](#balance) section says what differs and why.
-  of stock for every spec.
 - **Crowd control uses the stock diminishing-returns categories:** Holy Word: Chastise with Gouge/Repentance
   (disorient), Ring of Frost with Freezing Trap, Frostjaw with silences, Mass Entanglement and the other roots with
   roots, Cowering Scream and Trembling Fear with fears. Frostjaw lasts half as long against players (MoP).
@@ -256,8 +266,11 @@ Characters keep the refunded points and can spend them in the restored talents. 
 
 ## Talent calculator
 
-`docs/calculator/` is a static talent calculator for the feats; open `docs/calculator/index.html` in a browser, or
-serve `docs/` with GitHub Pages.
+Try it online: **https://undeadrogue.github.io/mod-feats/docs/calculator/**
+
+It shows each class's feat rows (your normal talent trees are unchanged and not part of the calculator), with
+tooltips, a level slider for row unlocks, and a shareable link to your picks. The source is `docs/calculator/`, a
+static page: open `docs/calculator/index.html` in a browser, or serve `docs/` with GitHub Pages.
 
 ## Credits
 
