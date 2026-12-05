@@ -1,6 +1,6 @@
 # mod-feats
 
-**[Open the talent calculator](https://undeadrogue.github.io/mod-feats/docs/calculator/)** to browse every class's
+**[Open the talent calculator](https://undeadrogue.github.io/mod-feats/calculator/)** to browse every class's
 feats and plan a build.
 
 mod-feats attempts to address the issue of being forced to pick dps/healing/tanking talents over utility talents and
@@ -266,7 +266,7 @@ Characters keep the refunded points and can spend them in the restored talents. 
 
 ## Talent calculator
 
-Try it online: **https://undeadrogue.github.io/mod-feats/docs/calculator/**
+Try it online: **https://undeadrogue.github.io/mod-feats/calculator/**
 
 It shows each class's feat rows (your normal talent trees are unchanged and not part of the calculator), with
 tooltips, a level slider for row unlocks, and a shareable link to your picks. The source is `docs/calculator/`, a
