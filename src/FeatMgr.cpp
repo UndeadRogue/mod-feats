@@ -1115,6 +1115,8 @@ namespace Feats
     //       excl = <talent>.<tab>.<row>.<col>.B     (the talents moved into this feat; .B kept for older FeatsUI)
     //   TIERS <tier>:<level>:<active>:<name>,...           every row, in order
     //   STATE <activeSpec> <numSpecs> <freeRespec> <resetWithTalents> <tier>:<feat>,...|-   the active spec's picks
+    //   SPEC <spec> <tier>:<feat>,...|-                    the picks of every spec (0-based), for previewing the
+    //                                                      inactive one in the talent frame
     //   BLOCK -                                            end of the state; always empty (no talent is locked any
     //                                                      more: moved talents are removed from the trees). Sent so
     //                                                      FeatsUI builds that still lock talents clear their locks.
@@ -1223,6 +1225,14 @@ namespace Feats
             picks.push_back(Acore::StringFormat("{}:{}", tier, featId));
         flush(Acore::StringFormat("STATE {} {} {} {} ", spec, player->GetSpecsCount(), _freeRespec ? 1 : 0,
             _resetWithTalents ? 1 : 0), picks);
+
+        for (uint8 other = 0; other < std::min<uint8>(player->GetSpecsCount(), MaxSpecs); ++other)
+        {
+            std::vector<std::string> specPicks;
+            for (auto const& [tier, featId] : data->Picks[other])
+                specPicks.push_back(Acore::StringFormat("{}:{}", tier, featId));
+            flush(Acore::StringFormat("SPEC {} ", other), specPicks);
+        }
 
         SendAddon(player, "BLOCK -");
 

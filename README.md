@@ -260,6 +260,8 @@ Rows, row levels (per class), feats, the spells they teach and bot preferences a
 ## How players use it
 
 - Open the talent frame, **Feats** tab. Pick one feat per unlocked row; picking an empty row is free.
+- With dual specialization, selecting the other spec in the talent frame previews its feats, as it previews its
+  talents; activate that spec to change them.
 - No talent is ever locked: a talent that became a feat is simply gone from its tree (the client patch removes it).
 - A paid talent reset at a trainer clears the active spec's picks (`Feats.ResetWithTalents`).
 - GM commands: `.feat list | learn <feat> | unlearn <row> | reset [spec] | reload`.
