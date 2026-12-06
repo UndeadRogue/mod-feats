@@ -146,13 +146,14 @@ realm can retune or swap a feat without code changes. Issues and pull requests w
 
 The server and every player's client must use the **same version** of mod-feats. The client patch carries the feat
 spells and the trimmed talent trees, and the server expects exactly those. Every commit of this repository has a
-matching server half (`src/`, `data/sql/`) and client half (`client/`), so take both from the same commit or release.
+matching server half (`src/`, `data/sql/`, `server/`) and client half (`client/`), so take both from the same commit or release.
 
 Repository layout:
 
 | Path | What it is | Who needs it |
 |---|---|---|
 | `src/`, `conf/`, `data/sql/` | the module: C++ code, config template, database SQL | the server |
+| `server/` | optional: `dbc/Spell.dbc`, the server-side copy of the patch's `Spell.dbc` | servers that deploy DBC files |
 | `client/` | ready-to-copy client files (`Data/patch-F.MPQ`, `Interface/AddOns/ElvUI_Feats/`) | every player |
 | `addons/` | source of the FeatsUI addon (packed inside `patch-F.MPQ`) and of ElvUI_Feats | addon developers |
 | `docs/` | the talent calculator (see [Talent calculator](#talent-calculator)) | anyone |
@@ -178,7 +179,7 @@ Repository layout:
    as `Updates.EnableDatabases` in `worldserver.conf` includes world and characters (the default, `7`, does). The
    SQL:
    - creates the `mod_feats_*` tables (world and characters) and fills the world ones;
-   - adds the feat spells to `spell_dbc` (the server needs no modified DBC files);
+   - adds the feat spells to `spell_dbc` (the server needs no modified DBC files, see the note below);
    - removes the talents that became feats from the talent trees (`talent_dbc`).
 
    A successful start logs a line like
@@ -186,12 +187,19 @@ Repository layout:
 6. **Existing characters** who had points in a moved talent get those points refunded at their next login and can
    spend them again in the trees. Feat rows unlock at levels 40, 60 and 80 (55 for death knights).
 
+**Spell.dbc on the server (optional).** The SQL is enough: `spell_dbc` adds the feat spells on top of the stock
+`Spell.dbc`. If you would rather run the server on the same `Spell.dbc` the clients get (for example because your tools
+read the DBC files, or you keep the server's DBC folder in sync with your client patch), copy `server/dbc/Spell.dbc`
+into the `dbc/` folder of the server's `DataDir`, replacing the stock file, and restart. It is exactly the `Spell.dbc`
+inside `client/Data/patch-F.MPQ`, so there is nothing to extract from the MPQ. If another module or patch already
+replaces `Spell.dbc`, merge them as described under *Other custom patches* below.
+
 Optional modules work automatically when they are installed. With **mod-playerbots**, bots pick their own feats
 (`Feats.Bots.Enable`). With **mod-individual-progression**, a row can also require a progression state
 (`Feats.UseProgression`).
 
 **Upgrading:** `git pull` in `modules/mod-feats`, rebuild and restart (the updater applies the changed SQL), then give
-players the new `client/` files.
+players the new `client/` files (and copy `server/dbc/Spell.dbc` again if you deploy it).
 
 ### Client
 
@@ -261,7 +269,8 @@ Remove the module and rebuild. There is no uninstall SQL yet. The module removes
 rows to the world table `talent_dbc` (empty in stock AzerothCore), so deleting the rows it added restores the trees:
 the IDs are in the `DELETE FROM talent_dbc` line of `data/sql/db-world/base/02_feats_data.sql`, or restore the table
 from your backup. The `mod_feats_*` tables can then be dropped.
-Characters keep the refunded points and can spend them in the restored talents. Players delete `Data/patch-F.MPQ` and
+Characters keep the refunded points and can spend them in the restored talents. If you deployed
+`server/dbc/Spell.dbc`, put the stock `Spell.dbc` back in the server's `dbc/` folder. Players delete `Data/patch-F.MPQ` and
 `Interface/AddOns/ElvUI_Feats`.
 
 ## Talent calculator
