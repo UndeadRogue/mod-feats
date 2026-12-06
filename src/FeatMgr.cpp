@@ -120,7 +120,6 @@ namespace Feats
         _feats.clear();
         for (auto& list : _byClass)
             list.clear();
-        _blockedBy.clear();
         _removedTalents.clear();
         _replacedRanks.clear();
         _featSpells.clear();
@@ -276,7 +275,7 @@ namespace Feats
                 auto itr = _feats.find(featId);
                 Exclusion exclusion{ f[1].Get<uint32>(), f[2].Get<uint8>() };
                 TalentEntry const* talent = sTalentStore.LookupEntry(exclusion.TalentId);
-                if (itr == _feats.end() || !talent || exclusion.Mode > EXCLUSION_REMOVED)
+                if (itr == _feats.end() || !talent || exclusion.Mode != EXCLUSION_REMOVED)
                 {
                     LOG_ERROR("module.feats", "feats: mod_feats_exclusion ({}, {}, {}) is invalid, skipped", featId,
                         exclusion.TalentId, exclusion.Mode);
@@ -284,10 +283,7 @@ namespace Feats
                 }
 
                 itr->second.Exclusions.push_back(exclusion);
-                if (exclusion.Mode == EXCLUSION_REMOVED)
-                    _removedTalents.insert(exclusion.TalentId);
-                else
-                    _blockedBy[exclusion.TalentId].push_back(featId);
+                _removedTalents.insert(exclusion.TalentId);
             } while (result->NextRow());
         }
 
@@ -373,8 +369,8 @@ namespace Feats
                 return a->Tier != b->Tier ? a->Tier < b->Tier : (a->Col != b->Col ? a->Col < b->Col : a->Id < b->Id);
             });
 
-        LOG_INFO("module.feats", "feats: {} rows, {} feats, {} feat spells, {} exclusions ({} talents removed)",
-            _tiers.size(), _feats.size(), _featSpells.size(), _blockedBy.size(), _removedTalents.size());
+        LOG_INFO("module.feats", "feats: {} rows, {} feats, {} feat spells ({} talents removed)",
+            _tiers.size(), _feats.size(), _featSpells.size(), _removedTalents.size());
     }
 
     // mod_feats_tuning scales a spell effect's BasePoints in memory (SpellMgr's ApplySpellFix pattern). The stock
@@ -508,31 +504,10 @@ namespace Feats
         return 0;
     }
 
-    uint32 Mgr::GetBlockingFeat(Player* player, uint32 talentId) const
-    {
-        auto itr = _blockedBy.find(talentId);
-        if (itr == _blockedBy.end())
-            return 0;
-
-        PlayerData* data = player->CustomData.Get<PlayerData>(DataKey);
-        if (!data || !data->Loaded)
-            return 0;
-
-        auto const& picks = data->Picks[player->GetActiveSpec() % MaxSpecs];
-        for (uint32 featId : itr->second)
-            if (Feat const* feat = GetFeat(featId))
-            {
-                auto pick = picks.find(feat->Tier);
-                if (pick != picks.end() && pick->second == featId)
-                    return featId;
-            }
-        return 0;
-    }
-
     uint32 Mgr::GetBlockingTalent(Player* player, Feat const& feat) const
     {
-        // Both modes: a character that learned a REMOVED talent before it was removed keeps it until a talent reset,
-        // so it is treated as EXCLUSIVE until then.
+        // A character that learned a talent before it moved into a feat keeps it until a talent reset (the login
+        // purge in db-characters normally refunds it first); until then the feat cannot be picked as well.
         for (Exclusion const& exclusion : feat.Exclusions)
             if (GetTalentRank(player, exclusion.TalentId))
                 return exclusion.TalentId;
@@ -544,10 +519,7 @@ namespace Feats
         if (!IsEnabled() || !talent)
             return true;
 
-        if (_removedTalents.count(talent->TalentID))
-            return false;
-
-        return !GetBlockingFeat(player, talent->TalentID);
+        return !_removedTalents.count(talent->TalentID);
     }
 
     // ------------------------------------------------------------------------------------------------ player load
@@ -1140,10 +1112,12 @@ namespace Feats
     // server -> client:
     //   DEFS <count>                                       start of the definitions for the player's class
     //   DEF <feat> <tier> <col> <spell> <excl,...|-> <name> [<description>]
-    //       excl = <talent>.<tab>.<row>.<col>[.B]   (.B: option B, the talent exists only as this feat)
+    //       excl = <talent>.<tab>.<row>.<col>.B     (the talents moved into this feat; .B kept for older FeatsUI)
     //   TIERS <tier>:<level>:<active>:<name>,...           every row, in order
-    //   STATE <activeSpec> <numSpecs> <freeRespec> <resetWithTalents> <tier>:<feat>,...|-
-    //   BLOCK <talent>.<tab>.<row>.<col>:<feat>,...|-      talents the player cannot learn (feat 0 = option B)
+    //   STATE <activeSpec> <numSpecs> <freeRespec> <resetWithTalents> <tier>:<feat>,...|-   the active spec's picks
+    //   BLOCK -                                            end of the state; always empty (no talent is locked any
+    //                                                      more: moved talents are removed from the trees). Sent so
+    //                                                      FeatsUI builds that still lock talents clear their locks.
     //   OK <feat> | ERR <code>
 
     bool Mgr::HandleAddonWhisper(Player* player, std::string const& msg)
@@ -1199,8 +1173,7 @@ namespace Feats
 
             std::string exclusions;
             for (Exclusion const& exclusion : feat->Exclusions)
-                exclusions += (exclusions.empty() ? "" : ",") + TalentLocation(exclusion.TalentId)
-                    + (exclusion.Mode == EXCLUSION_REMOVED ? ".B" : "");
+                exclusions += (exclusions.empty() ? "" : ",") + TalentLocation(exclusion.TalentId) + ".B";
 
             std::string line = Acore::StringFormat("DEF {} {} {} {} {} {}", feat->Id, feat->Tier, feat->Col, display,
                 exclusions.empty() ? "-" : exclusions, Escape(feat->Name));
@@ -1251,13 +1224,7 @@ namespace Feats
         flush(Acore::StringFormat("STATE {} {} {} {} ", spec, player->GetSpecsCount(), _freeRespec ? 1 : 0,
             _resetWithTalents ? 1 : 0), picks);
 
-        std::vector<std::string> blocks;
-        for (uint32 talentId : _removedTalents)
-            blocks.push_back(Acore::StringFormat("{}:0", TalentLocation(talentId)));
-        for (auto const& [talentId, featIds] : _blockedBy)
-            if (uint32 featId = GetBlockingFeat(player, talentId))
-                blocks.push_back(Acore::StringFormat("{}:{}", TalentLocation(talentId), featId));
-        flush("BLOCK ", blocks);
+        SendAddon(player, "BLOCK -");
 
         for (auto const& listener : _stateListeners)
             listener(player);

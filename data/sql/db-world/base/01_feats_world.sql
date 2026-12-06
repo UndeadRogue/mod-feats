@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS `mod_feats_spell` (
 CREATE TABLE IF NOT EXISTS `mod_feats_exclusion` (
   `feat_id` INT UNSIGNED NOT NULL COMMENT 'mod_feats_feat.feat_id',
   `talent_id` INT UNSIGNED NOT NULL COMMENT 'Talent.dbc id',
-  `mode` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 exclusive both ways (option A), 1 talent removed (option B)',
+  `mode` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '1: the talent moved into the feat and is removed from its tree (the only mode)',
   `comment` VARCHAR(255) NOT NULL DEFAULT '',
   PRIMARY KEY (`feat_id`, `talent_id`),
   KEY `idx_talent` (`talent_id`)

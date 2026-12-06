@@ -218,7 +218,6 @@ INSERT INTO `mod_feats_exclusion` (`feat_id`, `talent_id`, `mode`, `comment`) VA
 (49039, 2215, 1, 'moved into a feat (D21)'),
 (51052, 2221, 1, 'moved into a feat (D21)'),
 (16209, 589, 1, 'moved into a feat (D21)'),
-(880035, 2052, 0, 'Earthgrab <-> Storm, Earth and Fire (option A, v6)'),
 (63374, 2263, 1, 'moved into a feat (D21); MoP version (user 2026-11-23)'),
 (30886, 1699, 1, 'moved into a feat (D21)'),
 (16293, 609, 1, 'moved into a feat (D21)'),

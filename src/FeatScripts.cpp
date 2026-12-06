@@ -168,7 +168,7 @@ namespace
             sFeatMgr->OnTalentsReset(player, noCost);
         }
 
-        // Option A (EXCLUSIVE) and B (REMOVED). Player::LearnTalent asks this first, so it covers the talent frame,
+        // Talents moved into feats are refused. Player::LearnTalent asks this first, so it covers the talent frame,
         // preview talents, playerbots and mod-timetravel's talent restore.
         bool OnPlayerCanLearnTalent(Player* player, TalentEntry const* talent, uint32 /*rank*/) override
         {

@@ -44,10 +44,12 @@ namespace Feats
         ROLE_BONUS = 1, // learned only while additionally the talent `talent_id` is known at rank >= `min_rank`
     };
 
+    // mod_feats_exclusion.mode: the only mode. A talent moved into a feat is removed from its tree (the client patch
+    // drops it, the server refuses it); no talent is ever locked in place. Mode 0 (a talent and a feat locking each
+    // other) is no longer supported and is skipped at load.
     enum ExclusionMode : uint8
     {
-        EXCLUSION_EXCLUSIVE = 0, // option A: feat and talent block each other, first come first served
-        EXCLUSION_REMOVED = 1,   // option B: the talent can no longer be learned at all (the feat is its only home)
+        EXCLUSION_REMOVED = 1,
     };
 
     struct Tier
@@ -71,7 +73,7 @@ namespace Feats
     struct Exclusion
     {
         uint32 TalentId = 0;
-        uint8 Mode = EXCLUSION_EXCLUSIVE;
+        uint8 Mode = EXCLUSION_REMOVED;
     };
 
     struct Feat
@@ -173,8 +175,7 @@ namespace Feats
         [[nodiscard]] static uint8 GetTierLevel(Tier const& tier, uint8 classId);
         [[nodiscard]] uint32 GetGateMask(Player* player) const;
         [[nodiscard]] uint8 GetTalentRank(Player* player, uint32 talentId) const;
-        [[nodiscard]] uint32 GetBlockingFeat(Player* player, uint32 talentId) const; // the picked feat blocking it
-        [[nodiscard]] uint32 GetBlockingTalent(Player* player, Feat const& feat) const; // a known excluded talent
+        [[nodiscard]] uint32 GetBlockingTalent(Player* player, Feat const& feat) const; // a removed talent still known
         [[nodiscard]] static bool IsBot(Player* player);
         [[nodiscard]] static uint32 GetLevelRank(uint32 spellId, uint8 level); // highest chain rank for a level
         void SendState(Player* player);
@@ -203,8 +204,7 @@ namespace Feats
         std::vector<Tier> _tiers;                                      // sorted by Id
         std::unordered_map<uint32, Feat> _feats;
         std::array<std::vector<Feat const*>, MAX_CLASSES> _byClass;
-        std::unordered_map<uint32, std::vector<uint32>> _blockedBy;    // talent id -> feat ids (EXCLUSIVE)
-        std::unordered_set<uint32> _removedTalents;                    // talent ids (REMOVED)
+        std::unordered_set<uint32> _removedTalents;                    // talent ids moved into feats
         std::unordered_map<uint32, uint32> _replacedRanks;             // replaced spell rank -> feat spell
         std::unordered_set<uint32> _featSpells;                        // every rank of every feat spell
         std::array<std::vector<uint32>, MAX_CLASSES> _classSpells;      // the same, per class
