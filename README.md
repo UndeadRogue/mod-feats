@@ -155,7 +155,7 @@ Repository layout:
 | `src/`, `conf/`, `data/sql/` | the module: C++ code, config template, database SQL | the server |
 | `server/` | optional: `dbc/Spell.dbc`, the server-side copy of the patch's `Spell.dbc` | servers that deploy DBC files |
 | `client/` | ready-to-copy client files (`Data/patch-F.MPQ`, `Interface/AddOns/ElvUI_Feats/`) | every player |
-| `addons/` | source of the FeatsUI addon (packed inside `patch-F.MPQ`) and of ElvUI_Feats | addon developers |
+| `addons/` | source of the optional ElvUI_Feats skin (FeatsUI itself ships only inside `patch-F.MPQ`) | addon developers |
 | `docs/` | the talent calculator (see [Talent calculator](#talent-calculator)) | anyone |
 
 ### Server

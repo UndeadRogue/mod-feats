@@ -1,7 +1,0 @@
-## Interface: 30300
-## Title: Feats
-## Notes: Feats tab in the talent frame (Talents | Feats | Glyphs). Needs the mod-feats server module.
-## Author: UndeadRogue
-## Version: 1
-## SavedVariablesPerCharacter: FeatsUIDB
-FeatsUI.lua
