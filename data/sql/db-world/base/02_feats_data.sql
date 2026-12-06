@@ -544,6 +544,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (110959, 'spell_feat_greater_invisibility'),
 (111400, 'spell_feat_burning_rush'),
 (-5782, 'spell_feat_trembling_fear'),
+(108482, 'spell_feat_unbound_will'),
 (77761, 'spell_feat_stampeding_roar'),
 (102359, 'spell_feat_mass_entanglement');
 
